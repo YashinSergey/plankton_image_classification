@@ -1,4 +1,5 @@
 import numpy as np
+import torch
 from PIL import Image, ImageOps
 from torchvision import transforms
 
@@ -14,10 +15,16 @@ def resize_with_padding(image: Image.Image, size: int = 224) -> Image.Image:
     return ImageOps.pad(image, (size, size), method=Image.Resampling.BILINEAR, color=background)
 
 
-def get_transforms(use_contrast: bool = False):
+def random_quarter_turn(image: Image.Image) -> Image.Image:
+    return image.rotate(90 * torch.randint(4, ()).item(), expand=True)
+
+
+def get_transforms(use_contrast: bool = False, augment: bool = False):
     steps = [transforms.Grayscale()]
     if use_contrast:
         steps.append(adjust_contrast)
+    if augment:
+        steps.extend([random_quarter_turn, transforms.ColorJitter(brightness=0.05)])
 
     return transforms.Compose([
         *steps,
